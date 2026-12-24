@@ -49,6 +49,10 @@ The fork's own tests, in `Fork Tests`, cover what Apple's tests do not reach: th
 
 No rule.codes package depends on this one.
 
+## What differs from swift-numerics
+
+- behaviour `ElementaryFunctions`: a result for `Float` or `Double` can differ from Apple's by one unit in the last place, and `cosMinusOne`, which squares a sine, by three. Sine, cosine, exponential and logarithm are rule.codes' own here; Apple's package calls the C library, whose last digits also differ between systems.
+
 ## License
 
 This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, documentation, tests and the code marked above as Apple's are Apple's and the Swift Numerics project authors', under the Apache 2.0 licence with Runtime Library Exception in `LICENSE-APACHE`. Each file that comes from the upstream keeps its header, and a changed one says so.
