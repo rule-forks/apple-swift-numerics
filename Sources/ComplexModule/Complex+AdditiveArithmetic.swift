@@ -1,4 +1,4 @@
-//===--- Complex+AdditiveArithmetic.swift ---------------------*- swift -*-===//
+// ===--- Complex+AdditiveArithmetic.swift ---------------------*- swift -*-===//
 //
 // This source file is part of the Swift Numerics open source project
 //
@@ -7,36 +7,33 @@
 //
 // See https://swift.org/LICENSE.txt for license information
 //
-//===----------------------------------------------------------------------===//
-
-import RealModule
+// Changed by rule-forks from the original. The changes are in the history of this repository.
+//
+// ===----------------------------------------------------------------------===//
 
 extension Complex: AdditiveArithmetic {
-  /// The additive identity, with real and imaginary parts both zero.
-  ///
-  /// See also: ``one``, ``i``, ``infinity``
-  @_transparent
-  public static var zero: Complex {
-    Complex(0, 0)
-  }
-  
-  @_transparent
-  public static func +(z: Complex, w: Complex) -> Complex {
-    return Complex(z.x + w.x, z.y + w.y)
-  }
-  
-  @_transparent
-  public static func -(z: Complex, w: Complex) -> Complex {
-    return Complex(z.x - w.x, z.y - w.y)
-  }
-  
-  @_transparent
-  public static func +=(z: inout Complex, w: Complex) {
-    z = z + w
-  }
-  
-  @_transparent
-  public static func -=(z: inout Complex, w: Complex) {
-    z = z - w
-  }
+    @_transparent
+    public static var zero: Complex {
+        Complex(0, 0)
+    }
+
+    @_transparent
+    public static func + (z: Complex, w: Complex) -> Complex {
+        return Complex(z.x + w.x, z.y + w.y)
+    }
+
+    @_transparent
+    public static func - (z: Complex, w: Complex) -> Complex {
+        return Complex(z.x - w.x, z.y - w.y)
+    }
+
+    @_transparent
+    public static func += (z: inout Complex, w: Complex) {
+        z = z + w
+    }
+
+    @_transparent
+    public static func -= (z: inout Complex, w: Complex) {
+        z = z - w
+    }
 }

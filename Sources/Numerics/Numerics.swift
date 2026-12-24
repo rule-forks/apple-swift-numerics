@@ -1,4 +1,4 @@
-//===--- Numerics.swift ---------------------------------------*- swift -*-===//
+// ===--- Numerics.swift ---------------------------------------*- swift -*-===//
 //
 // This source file is part of the Swift Numerics open source project
 //
@@ -7,8 +7,9 @@
 //
 // See https://swift.org/LICENSE.txt for license information
 //
-//===----------------------------------------------------------------------===//
+// Changed by rule-forks from the original. The changes are in the history of this repository.
+//
+// ===----------------------------------------------------------------------===//
 
-// A module that re-exports the complete Swift Numerics public API.
 @_exported import ComplexModule
 @_exported import RealModule

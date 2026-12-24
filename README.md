@@ -1,138 +1,50 @@
-# Swift Numerics
-  
-## Introduction
+# apple-swift-numerics
 
-Swift Numerics provides a set of modules that support numerical computing in Swift.
-These modules fall broadly into two categories:
+Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
 
-- API that is too specialized to go into the standard library, but which is sufficiently general to be centralized in a single common package.
-- API that is under active development toward possible future inclusion in the standard library.
+A fork of `apple/swift-numerics`. Not affiliated with `apple`.
 
-There is some overlap between these two categories, and an API that begins in the first category may migrate into the second as it matures and new uses are discovered.
+The API of Apple's [swift-numerics](https://github.com/apple/swift-numerics) 1.1.1, over rule.codes' [numeric](https://github.com/rule-codes/numeric).
 
-Swift Numerics modules are fine-grained.
-For example, if you need support for Complex numbers, you can import ComplexModule[^1] as a standalone module:
+Code that is written against Apple's library builds against this one when its manifest changes the lines below. The modules are still `Numerics`, `RealModule` and `ComplexModule`, and Apple's own tests pass against it, unchanged.
 
-```swift
-import ComplexModule
-
-let z = Complex<Double>.i
-```
-
-There is also a top-level `Numerics` module that re-exports the complete public interface of Swift Numerics:
+| Apple's name | What gives it here |
+|---|---|
+| The functions of `Real` and `ElementaryFunctions` on `Float`, `Double`, `Float16` and `Float80`, such as `Double.sin` and `Double.gamma` | `Numeric.Math` of rule.codes' numeric. Its sine, cosine, exponential and logarithm for `Float` and `Double` are its own; the others are the C library's. A result can differ from Apple's in the last bit |
+| `Augmented` | `Numeric.Augmented`. When the caller of `sum(large:small:)` gives the smaller value first, which Apple's documentation leaves open, the tail here is still the exact error |
+| `Relaxed`, for the four types | `Numeric.Relaxed` |
+| The protocols `Real`, `RealFunctions`, `ElementaryFunctions` and `AlgebraicField`, with their default implementations; what `pow` gives for a negative base, for zero to the power zero and for a whole exponent | Apple's code: they are the shape its users conform to |
+| `isApproximatelyEqual` | Apple's code: it takes the larger of the two tolerances, where rule.codes' tolerance adds them |
+| `Complex` and its functions | Apple's code, over the names above. It works for each `Real` type, and it takes every value that is not finite as one point at infinity; rule.codes' complex number is over binary types and keeps infinity and NaN apart |
 
 ```swift
-import Numerics
+// Apple's package
+.package(url: "https://github.com/apple/swift-numerics", from: "1.1.1")
+.product(name: "Numerics", package: "swift-numerics")
 
-// The entire Swift Numerics API is now available
+// This fork
+.package(url: "https://github.com/rule-forks/apple-swift-numerics", branch: "main")
+.product(name: "Numerics", package: "apple-swift-numerics")
 ```
 
-Swift Numerics modules have minimal dependencies on other projects.
-
-The current modules assume only the availability of the Swift and C standard libraries and the runtime support provided by compiler-rt.
-
-Future expansion may assume the availability of other standard interfaces, such as [BLAS (Basic Linear Algebra Subprograms)](https://en.wikipedia.org/wiki/Basic_Linear_Algebra_Subprograms) and [LAPACK (Linear Algebra Package)](https://en.wikipedia.org/wiki/LAPACK), but modules with more specialized dependencies (or dependencies that are not available on all platforms supported by Swift) belong in a separate package.
-
-Because we intend to make it possible to adopt Swift Numerics modules in the standard library at some future point, Swift Numerics uses the same license and contribution guidelines as the Swift project.
-
-## Using Swift Numerics in your project
-
-To use Swift Numerics in a SwiftPM project:
-
-1. Add the following line to the dependencies in your `Package.swift` file:
+On Apple platforms the manifest also declares at least version 27 for each platform it builds for, because this package does:
 
 ```swift
-.package(url: "https://github.com/apple/swift-numerics", from: "1.1.0"),
+platforms: [.macOS("27.0"), .iOS("27.0")]
 ```
 
-2. Add `Numerics` as a dependency for your target:
+SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it. Where another dependency still takes `https://github.com/apple/swift-numerics`, the root package also sets a mirror, and SwiftPM fetches this fork in its place:
 
-```swift
-.target(name: "MyTarget", dependencies: [
-  .product(name: "Numerics", package: "swift-numerics"),
-  "AnotherModule"
-]),
+```sh
+swift package config set-mirror --original https://github.com/apple/swift-numerics --mirror https://github.com/rule-forks/apple-swift-numerics
 ```
 
-3. Add `import Numerics` in your source code.
+Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27.
 
-## Source stability
+The fork's own tests, in `Fork Tests`, cover what Apple's tests do not reach: the parity of very large whole exponents, powers of negative bases, the poles of gamma, and complex values that are not finite. They pass against Apple's 1.1.1 too.
 
-The Swift Numerics package is source stable; version numbers follow [Semantic Versioning](https://semver.org).
-The public API of the `swift-numerics` package consists of non-underscored declarations that are marked either `public` or `usableFromInline` in modules re-exported by the top-level `Numerics` module.
-Interfaces that aren't part of the public API may continue to change in any release, including patch releases. 
+No rule.codes package depends on this one.
 
-Note that contents of the `_NumericsShims` and `_TestSupport` modules, as well as contents of the `Tests` directory, explicitly are not public API.
-The definitions therein may therefore change at whim, and the entire module may be removed in any new release.
-If you have a use case that requires underscored operations, please raise an issue to request that they be made public API.
+## License
 
-Future minor versions of the package may introduce changes to these rules as needed.
-
-We'd like this package to quickly embrace Swift language and toolchain improvements that are relevant to its mandate.
-Accordingly, from time to time, we expect that new versions of this package will require clients to upgrade to a more recent Swift toolchain release.
-Requiring a new Swift release will only require a minor version bump.
-
-## Contributing to Swift Numerics
-
-Swift Numerics is a standalone library that is separate from the core Swift project, but it will sometimes act as a staging ground for APIs that will later be incorporated into the Swift Standard Library.
-When that happens, such changes will be proposed to the Swift Standard Library using the established evolution process of the Swift project.
-
-Swift Numerics uses GitHub issues to track bugs and features. We use pull requests for development.
-
-### How to propose a new module
-
-1. Raise an issue with the [new module] tag.
-2. Raise a PR with an implementation sketch.
-3. Once you have some consensus, ask an admin to create a feature branch against which PRs can be raised.
-4. When the design has stabilized and is functional enough to be useful, raise a PR to merge the new module to main.
-
-### How to propose a new feature for an existing module
-
-1. Raise an issue with the [enhancement] tag.
-2. Raise a PR with your implementation, and discuss the implementation there.
-3. Once there is a consensus that the new feature is desirable and the design is suitable, it can be merged.
-
-### How to fix a bug, or make smaller improvements
-
-1. Raise a PR with your change. 
-2. Make sure to add test coverage for whatever changes you are making.
-
-### Forums
-
-Questions about how to use Swift Numerics modules, or issues that are not clearly bugs can be discussed in the ["Swift Numerics" section of the Swift forums](https://forums.swift.org/c/related-projects/swift-numerics).
-
-## Modules
-
-1. [`RealModule`](Sources/RealModule/README.md)
-2. [`ComplexModule`](Sources/ComplexModule/README.md)
-
-## Future expansion
-
-1. [Large Fixed-Width Integers](https://github.com/apple/swift-numerics/issues/4)
-2. [Arbitrary-Precision Integers](https://github.com/apple/swift-numerics/issues/5)
-3. [Shaped Arrays](https://github.com/apple/swift-numerics/issues/6)
-4. [Decimal Floating-point](https://github.com/apple/swift-numerics/issues/7)
-
-[^1]: The module is named `ComplexModule` instead of `Complex` because Swift is currently unable to use the fully-qualified name for types when a type and module have the same name (discussion here: https://forums.swift.org/t/pitch-fully-qualified-name-syntax/28482).
-    This would prevent users of Swift Numerics who don't need generic types from doing things such as:
-
-    ```swift
-    import Complex
-    // I know I only ever want Complex<Double>, so I shouldn't need the generic parameter.
-    typealias Complex = Complex.Complex<Double> // This doesn't work, because name lookup fails.
-    ```
-    
-    For this reason, modules that would have this ambiguity are suffixed with `Module` within Swift Numerics:
-    
-    ```swift
-    import ComplexModule
-    // I know I only ever want Complex<Double>, so I shouldn't need the generic parameter.
-    typealias Complex = ComplexModule.Complex<Double>
-    // But I can still refer to the generic type by qualifying the name if I need it occasionally:
-    let a = ComplexModule.Complex<Float>
-    ```
-
-    The `Real` module does not contain a `Real` type, but does contain a `Real` protocol.
-    Users may want to define their own `Real` type (and possibly re-export the `Real` module)--that is why the suffix is also applied there.
-    New modules have to evaluate this decision carefully, but can err on the side of adding the suffix.
-    It's expected that most users will simply `import Numerics`, so this isn't an issue for them.
+This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, documentation, tests and the code marked above as Apple's are Apple's and the Swift Numerics project authors', under the Apache 2.0 licence with Runtime Library Exception in `LICENSE-APACHE`. Each file that comes from the upstream keeps its header, and a changed one says so.
