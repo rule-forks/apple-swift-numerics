@@ -32,14 +32,8 @@ let package = Package(
     ),
     
     .target(
-      name: "IntegerUtilities",
-      dependencies: [],
-      exclude: excludedFilenames
-    ),
-    
-    .target(
       name: "Numerics",
-      dependencies: ["ComplexModule", "IntegerUtilities", "RealModule"],
+      dependencies: ["ComplexModule", "RealModule"],
       exclude: excludedFilenames
     ),
     
@@ -47,9 +41,6 @@ let package = Package(
       name: "RealModule",
       dependencies: ["_NumericsShims"],
       exclude: excludedFilenames,
-      swiftSettings: [
-        .enableExperimentalFeature("BuiltinModule")
-      ],
       linkerSettings: [
         .linkedLibrary("m", .when(platforms: [.linux, .android]))
       ]
@@ -71,12 +62,6 @@ let package = Package(
     .testTarget(
       name: "ComplexTests",
       dependencies: ["_TestSupport"],
-      exclude: ["CMakeLists.txt"]
-    ),
-    
-    .testTarget(
-      name: "IntegerUtilitiesTests",
-      dependencies: ["IntegerUtilities", "_TestSupport"],
       exclude: ["CMakeLists.txt"]
     ),
     
