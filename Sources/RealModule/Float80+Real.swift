@@ -11,9 +11,9 @@
 //
 // ===----------------------------------------------------------------------===//
 
-public import Numeric
-
 #if (arch(i386) || arch(x86_64)) && !os(Windows) && !os(Android)
+    public import Numeric
+
     extension Float80: Real {
         @inlinable
         public static func cos(_ x: Float80) -> Float80 {
