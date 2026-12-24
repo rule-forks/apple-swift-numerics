@@ -39,6 +39,10 @@ SwiftPM names a package by the last part of its URL, so the `package:` name chan
 swift package config set-mirror --original https://github.com/apple/swift-numerics --mirror https://github.com/rule-forks/apple-swift-numerics
 ```
 
+The original in that line is the URL as the other dependency writes it: for one that ends its URL in `.git`, as Apple's swift-algorithms does, set the mirror for `https://github.com/apple/swift-numerics.git`.
+
+A dependency that names a version of the upstream then takes this fork's `main` as well, because the root package names that branch. A scratch package on Linux with Swift 6.4.4 that also takes swift-algorithms 1.2.1 proved these lines on 24 December 2026: with the mirror for the `.git` URL it builds and runs, and without a mirror SwiftPM refuses two packages with the same modules.
+
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27.
 
 The fork's own tests, in `Fork Tests`, cover what Apple's tests do not reach: the parity of very large whole exponents, powers of negative bases, the poles of gamma, and complex values that are not finite. They pass against Apple's 1.1.1 too.
