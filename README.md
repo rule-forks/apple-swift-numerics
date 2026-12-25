@@ -47,11 +47,15 @@ Name the branch `main`: there are no version tags until rule.codes' packages hav
 
 The fork's own tests, in `Fork Tests`, cover what Apple's tests do not reach: the parity of very large whole exponents, powers of negative bases, the poles of gamma, and complex values that are not finite. They pass against Apple's 1.1.1 too.
 
+`Tests/Same Input` gives Apple's package and this one the same values, made from a seed, and compares each result of `RealModule` and `ComplexModule`, signs of zero included; `rule codes fork input` runs it. It allows the differences below and no other.
+
 No rule.codes package depends on this one.
 
 ## What differs from swift-numerics
 
 - behaviour `ElementaryFunctions`: a result for `Float` or `Double` can differ from Apple's by one unit in the last place, and `cosMinusOne`, which squares a sine, by three. Sine, cosine, exponential and logarithm are rule.codes' own here; Apple's package calls the C library, whose last digits also differ between systems.
+- behaviour `Float16`: a result of a function of `Real` for `Float16` can differ from Apple's by one unit in the last place, and `cosMinusOne` by two. Apple's package computes in `Float` and rounds; here the function is computed in `Double`, and wherever the two were found to differ it gave the value nearer to the exact one. `cosMinusOne` is Apple's formula over the sine, so there either side can be the nearer one.
+- behaviour `Complex`: the formulas are Apple's, over the functions above, so a result can differ where one of those differs: up to 5 units in the last place of its larger part, and more for a power or a root, as far as the logarithm in it is large. Neither side is always the nearer one.
 
 ## License
 
