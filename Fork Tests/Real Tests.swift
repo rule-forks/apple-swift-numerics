@@ -19,12 +19,15 @@ struct `Real Tests` {
         #expect(Double.pow(-2, 2) == 4)
     }
 
-    @Test
-    func `The sign of gamma is plus at its poles`() {
-        #expect(Double.signGamma(-2) == .plus)
-        #expect(Double.signGamma(-0.5) == .minus)
-        #expect(Double.signGamma(-1.5) == .plus)
-    }
+    // `signGamma`, like the original's, is not available on Windows.
+    #if !os(Windows)
+        @Test
+        func `The sign of gamma is plus at its poles`() {
+            #expect(Double.signGamma(-2) == .plus)
+            #expect(Double.signGamma(-0.5) == .minus)
+            #expect(Double.signGamma(-1.5) == .plus)
+        }
+    #endif
 
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
         @Test
