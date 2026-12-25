@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "apple-swift-numerics",
+    name: "swift-numerics",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),
